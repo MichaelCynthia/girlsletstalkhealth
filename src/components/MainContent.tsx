@@ -261,6 +261,74 @@ function FeatureCard({ feature, index }: { feature: typeof FEATURES[number]; ind
     </motion.div>
   )
 }
+function AboutSection() {
+  return (
+    <section id="about" className="px-4 py-20 bg-white">
+      <div className="mx-auto max-w-5xl">
+
+        <SectionHeading
+          label="About Us"
+          title="Welcome to GirlsLetsTalkHealth"
+          subtitle="A safe, trusted and judgment-free space where girls and women can learn about their health."
+        />
+
+        <div className="space-y-8 text-slate-600 leading-8">
+
+          <div>
+            <h3 className="text-2xl font-bold text-slate-800 mb-3">
+              Our Story
+            </h3>
+
+            <p>
+              GirlsLetsTalkHealth was created to bridge the gap between girls,
+              women and reliable health information. Too many women suffer in
+              silence because they fear being judged or simply do not know where
+              to find trusted guidance.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-bold text-slate-800 mb-3">
+              Our Mission
+            </h3>
+
+            <p>
+              To empower girls and women through accessible, evidence-based
+              health education, compassionate AI support and connections to
+              trusted healthcare services.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-bold text-slate-800 mb-3">
+              Our Vision
+            </h3>
+
+            <p>
+              A future where every girl and woman can confidently make informed
+              health decisions regardless of her background or location.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-bold text-slate-800 mb-3">
+              Our Values
+            </h3>
+
+            <ul className="list-disc ml-6 space-y-2">
+              <li>Compassion</li>
+              <li>Privacy</li>
+              <li>Trust</li>
+              <li>Accessibility</li>
+              <li>Evidence-Based Information</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  )
+}
 
 /* ─── Topics Section ─── */
 
@@ -560,12 +628,32 @@ function ContactSection() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setSubmitted(true)
-    setTimeout(() => setSubmitted(false), 4000)
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault()
 
+  const response = await fetch("https://formspree.io/f/mzdnqjkz", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(form),
+  })
+
+  if (response.ok) {
+    setSubmitted(true)
+    setForm({
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+    })
+
+    setTimeout(() => setSubmitted(false), 4000)
+  } else {
+    alert("Something went wrong. Please try again.")
+  }
+}
   return (
     <section id="contact" className="bg-slate-50/50 px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -591,17 +679,20 @@ function ContactSection() {
           </div>
 
           <form onSubmit={handleSubmit} className="flex-1 space-y-4">
+
             <div className="grid gap-4 sm:grid-cols-2">
               <input
-                type="text"
-                placeholder="Your Name"
-                value={form.name}
-                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                required
+  type="text"
+  name="name"
+  placeholder="Your Name"
+  value={form.name}
+  onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+  required
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-400 focus:border-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-400"
               />
               <input
-                type="email"
+  type="email"
+  name="email"
                 placeholder="Your Email"
                 value={form.email}
                 onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
@@ -610,13 +701,15 @@ function ContactSection() {
               />
             </div>
             <input
-              type="text"
-              placeholder="Subject"
-              value={form.subject}
-              onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
+  type="text"
+  name="subject"
+  placeholder="Subject"
+  value={form.subject}
+  onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-400 focus:border-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-400"
             />
             <textarea
+  name="message"
               placeholder="Your Message"
               rows={4}
               value={form.message}
@@ -745,6 +838,7 @@ function MainContent() {
       <Navbar />
       <HeroSection />
       <FeaturesSection />
+      <AboutSection />
       <TopicsSection />
       <CrystalSection />
       <FAQSection />
